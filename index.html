@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Movies">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>My Movies</title>
+<style>
+:root{--bg:#000;--panel:#0d0d0d;--line:#2a2a2a;--text:#e6e6e6;--dim:#8a8a8a;--amber:#ffb000;--prime:#1a8cff;--fan:#ff6a28;--bad:#ff5252;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;max-width:1100px;margin-inline:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--amber)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+h1{margin:0;font-size:17px;font-weight:700;color:var(--amber)}
+.btn{border:1px solid var(--amber);color:var(--amber);padding:9px 16px;border-radius:3px;font-weight:700}
+.tabs{display:flex}
+.tabs button{flex:1;padding:12px 8px;color:var(--dim);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--amber);border-color:var(--amber)}
+.tabs i{font-style:normal;color:var(--dim);margin-left:6px}
+.bar{display:flex;gap:8px;padding:10px 16px}
+.bar>*{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:10px;appearance:none;-webkit-appearance:none;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;padding:12px 16px 48px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}
+.card{position:relative;aspect-ratio:2/3;border-radius:3px;overflow:hidden;background:var(--panel);border:1px solid var(--line);padding:0;touch-action:manipulation}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{width:100%;height:100%;display:flex;align-items:flex-end;padding:8px;font-weight:700;font-size:13px;text-align:left;overflow-wrap:anywhere}
+.badge{position:absolute;top:6px;left:6px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:2px;background:#000c;color:#fff;border-left:3px solid}
+.badge.prime{border-color:var(--prime)}.badge.fandango{border-color:var(--fan)}
+.empty{grid-column:1/-1;text-align:center;color:var(--dim);margin:64px 16px}
+dialog{border:0;color:var(--text)}
+dialog::backdrop{background:#000c}
+.sheet{margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--panel);border-top:1px solid var(--amber);border-radius:10px 10px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.mv{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.mv img,.mv .th{width:70px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;background:#1a1a1a;flex:none}
+.mv b{display:block;font-size:18px;overflow-wrap:anywhere}.mv small{color:var(--dim)}
+.svc{display:block;width:100%;border-radius:3px;padding:14px;font-weight:700;margin-top:10px;color:#fff;text-align:center}
+.svc.p{background:var(--prime)}.svc.f{background:var(--fan)}
+.ghost{border:1px solid var(--line);color:var(--text)}
+.svc.bad{border:1px solid var(--bad);color:var(--bad)}
+.lbl{color:var(--dim);font-size:13px;margin:16px 0 6px}
+.chips{display:flex;gap:8px}
+.chip{flex:1;border:1px solid var(--line);border-radius:3px;padding:10px;text-align:center}
+.chip.on{background:var(--amber);color:#000;border-color:var(--amber);font-weight:700}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:11px}
+.row button{border:1px solid var(--amber);color:var(--amber);border-radius:3px;padding:0 16px;font-weight:700}
+.note{color:var(--dim);font-size:13px;padding:12px 0}
+#search{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;max-width:1100px;margin-inline:auto;padding-top:env(safe-area-inset-top,0px)}
+#search.open{display:flex}
+.sh{display:flex;gap:8px;padding:12px 16px 0}
+.sh input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:12px}
+.sh button{padding:0 10px;color:var(--dim)}
+#search .chips,#search .note{padding-inline:16px}
+#search .chips{margin:12px 0 0}
+#rs{overflow:auto;flex:1;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.res{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #1a1a1a;width:100%;text-align:left}
+.res img,.res .th{width:48px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;background:#1a1a1a;flex:none;display:flex;align-items:center;justify-content:center;color:var(--amber);font-size:22px}
+.res b{display:block}.res small{color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--amber);color:#000;font-weight:700;padding:11px 16px;border-radius:3px;z-index:40;max-width:90%;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <header><h1>My Movies</h1><div style="display:flex;gap:8px"><button class="btn" id="bkb" aria-label="Backup and restore" style="padding:9px 12px">Backup</button><button class="btn" id="add">+ Add</button></div></header>
+  <nav class="tabs"><button class="on" data-t="lib">Library<i id="c1">0</i></button><button data-t="wish">Wish list<i id="c2">0</i></button></nav>
+  <div class="bar">
+    <select id="svc" aria-label="Filter by service"><option value="all">All services</option><option value="prime">Prime Video</option><option value="fandango">Fandango</option></select>
+    <select id="sort" aria-label="Sort"><option value="added">Newest added</option><option value="az">A to Z</option><option value="year">Year, newest</option></select>
+  </div>
+</div>
+<main id="grid" class="grid"></main>
+
+<dialog class="sheet" id="sheet"></dialog>
+<dialog class="sheet" id="bk">
+  <b>Backup</b>
+  <p class="note">Your lists live on this device only. Export here, then import on your other device to move them over.</p>
+  <button class="svc ghost" id="ex">Export my lists</button>
+  <button class="svc ghost" id="im">Import from a file</button>
+</dialog>
+<input type="file" id="file" accept="application/json,.json" hidden>
+
+<section id="search" aria-label="Add a title">
+  <div class="sh"><input id="qi" type="search" placeholder="Search for a movie or show" autocomplete="off" autocapitalize="words" aria-label="Title"><button id="qx" aria-label="Close search">Close</button></div>
+  <div class="chips" id="sc"><button class="chip on" data-s="prime">Prime Video</button><button class="chip" data-s="fandango">Fandango</button></div>
+  <p class="note" id="dest"></p>
+  <div id="rs"></div>
+</section>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),q=encodeURIComponent,KEY='mymovies2';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ua=navigator.userAgent,isAnd=/Android/i.test(ua),isIOS=/iPad|iPhone|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1); // iPadOS reports as a Mac
+const PKG={prime:'com.amazon.avod.thirdpartyclient',fandango:'air.com.vudu.air.DownloaderTablet'};
+const NAME={prime:'Prime Video',fandango:'Fandango'};
+let S={items:[],tab:'lib'},svcPick='prime',pend=null,cur=null,qTimer=0,qCtl=null,tt=0;
+try{const p=JSON.parse(localStorage.getItem(KEY)||'{}');if(Array.isArray(p.items))S.items=p.items;if(p.tab==='wish')S.tab='wish';if(p.pick==='fandango')svcPick='fandango'}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({items:S.items,tab:S.tab,pick:svcPick}));return true}catch(e){toast('Could not save. Browser storage may be full.');return false}};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---- opening the title in the Prime or Fandango app ---- */
+function urlFor(m,svc){
+  if(svc===m.service&&m.link)return m.link;
+  return svc==='prime'?'https://www.primevideo.com/search/?phrase='+q(m.title):'https://athome.fandango.com/content/browse/search?searchString='+q(m.title);
+}
+function go(m,svc){
+  const u=urlFor(m,svc);
+  if(isAnd){
+    const id=svc==='fandango'&&(u.match(/\/details\/[^/]+\/(\d+)/)||[])[1];
+    if(id){location.assign('intent://play?contentId='+id+'#Intent;scheme=vuduapp;package='+PKG.fandango+';end');return}
+    const x=new URL(u);location.assign('intent://'+x.host+x.pathname+x.search+'#Intent;scheme=https;package='+PKG[svc]+';end');return;
+  }
+  if(isIOS){location.href=u;return}   // same tab, so iOS can hand the link to the installed app
+  window.open(u,'_blank','noopener,noreferrer');
+}
+
+/* ---- grid ---- */
+function ph(m){return el('div','ph',m.title)}
+function thumb(m,cls){
+  if(!m.poster)return Object.assign(ph(m),{className:cls||'th'});
+  const i=new Image();i.src=m.poster;i.alt='';i.referrerPolicy='no-referrer';
+  i.onerror=()=>i.replaceWith(Object.assign(ph(m),{className:cls||'th'}));return i;
+}
+function render(){
+  const g=$('#grid');g.textContent='';
+  $('#c1').textContent=S.items.filter(m=>m.list==='lib').length;
+  $('#c2').textContent=S.items.filter(m=>m.list==='wish').length;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+  const f=$('#svc').value,s=$('#sort').value;
+  const l=S.items.filter(m=>m.list===S.tab&&(f==='all'||m.service===f));
+  if(s==='az')l.sort((a,b)=>a.title.localeCompare(b.title));
+  if(s==='year')l.sort((a,b)=>(+b.year||0)-(+a.year||0)||a.title.localeCompare(b.title));
+  if(!l.length){g.append(el('p','empty',S.items.some(m=>m.list===S.tab)?'Nothing matches this filter.':'Nothing here yet. Tap + Add to search for a title.'));return}
+  l.forEach(m=>{
+    const c=el('button','card');c.setAttribute('aria-label',m.title);
+    const t=thumb(m,'ph');t.loading='lazy';c.append(t,el('span','badge '+m.service,NAME[m.service]));
+    c.onclick=()=>openSheet(m);g.append(c);
+  });
+}
+$('#svc').onchange=$('#sort').onchange=render;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;save();render()});
+
+/* ---- title sheet ---- */
+function openSheet(m){
+  cur=m;const s=$('#sheet');s.textContent='';
+  const mv=el('div','mv'),d=el('div');
+  d.append(el('b','',m.title),el('small','',(m.year?m.year+', ':'')+(m.list==='wish'?'on your wish list':'in your library')));
+  mv.append(thumb(m),d);
+  const bp=el('button','svc p','Open in Prime Video'),bf=el('button','svc f','Open in Fandango');
+  bp.onclick=()=>go(m,'prime');bf.onclick=()=>go(m,'fandango');
+  const mvb=el('button','svc ghost',m.list==='wish'?'Move to library':'Move to wish list');
+  mvb.onclick=()=>{m.list=m.list==='wish'?'lib':'wish';save();s.close();render();toast('Moved “'+m.title+'”')};
+  const ch=el('div','chips');
+  ['prime','fandango'].forEach(k=>{const c=el('button','chip'+(m.service===k?' on':''),NAME[k]);c.onclick=()=>{m.service=k;save();render();openSheet(m)};ch.append(c)});
+  const row=el('div','row'),inp=el('input');inp.type='text';inp.placeholder='Paste the app link';inp.value=m.link||'';inp.setAttribute('aria-label','App link');
+  const sv=el('button','','Save');sv.onclick=()=>{const v=inp.value.trim();if(v&&!/^https?:\/\//i.test(v)){toast('The link should start with https://');return}m.link=v;save();toast(v?'Link saved':'Link cleared')};
+  row.append(inp,sv);
+  const rm=el('button','svc bad','Remove');let armed=false;
+  rm.onclick=()=>{if(!armed){armed=true;rm.textContent='Tap again to remove';return}S.items=S.items.filter(x=>x!==m);save();s.close();render();toast('Removed “'+m.title+'”')};
+  s.append(mv,bp,bf,mvb,el('p','lbl','This title lives on'),ch,el('p','lbl','If it opens the website instead of the app, open the title in the app, tap Share, copy the link, and paste it here.'),row,rm);
+  s.showModal();
+}
+['sheet','bk'].forEach(id=>{const d=$('#'+id);d.addEventListener('click',e=>{if(e.target===d)d.close()})});
+
+/* ---- search and add ---- */
+async function find(qs){
+  qCtl&&qCtl.abort();qCtl=new AbortController();
+  const u='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=12&prop=pageimages|description&piprop=thumbnail&pithumbsize=300&gsrsearch='+q(qs+' film');
+  const j=await(await fetch(u,{signal:qCtl.signal})).json();
+  return Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).map(p=>{
+    const d=p.description||'',y=(d.match(/\b(?:18|19|20)\d{2}\b/)||[''])[0];
+    return{title:p.title.replace(/\s*\((?:\d{4} )?(?:[A-Za-z]+ )?(?:film|TV series|miniseries|TV program)\)$/i,''),year:y,desc:d,poster:(p.thumbnail||{}).source||''};
+  }).filter(x=>/film|series|television|miniseries/i.test(x.desc));
+}
+async function doSearch(){
+  const v=$('#qi').value.trim(),r=$('#rs');
+  if(v.length<2){r.textContent='';return}
+  r.textContent='';r.append(el('p','note','Searching…'));
+  let list=[],err=false;
+  try{list=await find(v)}catch(e){if(e.name==='AbortError')return;err=true}
+  r.textContent='';
+  if(err)r.append(el('p','note','Couldn’t reach search. You can still add it without a poster.'));
+  list.forEach(x=>{
+    const b=el('button','res'),t=el('div');
+    t.append(el('b','',x.title),el('small','',[x.year,x.desc].filter(Boolean).join(', ')));
+    b.append(x.poster?Object.assign(new Image(),{src:x.poster,alt:'',referrerPolicy:'no-referrer'}):el('div','th','?'),t);
+    b.onclick=()=>addItem(x);r.append(b);
+  });
+  const my=v.match(/^(.*?)\s*\(?((?:18|19|20)\d{2})\)?$/),man={title:(my&&my[1]?my[1]:v).trim(),year:my&&my[1]?my[2]:'',poster:''};
+  const b=el('button','res'),t=el('div');
+  t.append(el('b','','Add “'+man.title+(man.year?' ('+man.year+')':'')+'” without a poster'),el('small','','Use this if the title isn’t in the results'));
+  b.append(el('div','th','+'),t);b.onclick=()=>addItem(man);r.append(b);
+}
+function pickChips(){document.querySelectorAll('#sc .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===svcPick))}
+document.querySelectorAll('#sc .chip').forEach(c=>c.onclick=()=>{svcPick=c.dataset.s;save();pickChips()});
+function openSearch(text,share){
+  pend=share||null;if(share&&share.svc)svcPick=share.svc;pickChips();
+  $('#dest').textContent='Adding to your '+(S.tab==='wish'?'wish list':'library')+(pend?'. The shared link will be saved with the title.':'.');
+  $('#qi').value=text||'';$('#search').classList.add('open');doSearch();if(!share)$('#qi').focus();
+}
+function closeSearch(){$('#search').classList.remove('open');pend=null;qCtl&&qCtl.abort()}
+$('#add').onclick=()=>openSearch('');$('#qx').onclick=closeSearch;
+$('#qi').oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(doSearch,350)};
+function addItem(x){
+  const dupe=S.items.find(m=>m.title.toLowerCase()===x.title.toLowerCase()&&(m.year||'')===(x.year||''));
+  const url=pend&&pend.url||'';
+  if(dupe){
+    if(url){dupe.link=url;dupe.service=svcPick;save();toast('Link saved to “'+dupe.title+'”')}else toast('Already on your lists');
+    closeSearch();render();return;
+  }
+  S.items.unshift({id:uid(),title:x.title,year:x.year||'',poster:x.poster||'',service:svcPick,list:S.tab,link:url});
+  if(!save())return;
+  closeSearch();render();toast('Added “'+x.title+'”');
+}
+
+/* ---- share handoff: Android share target, or the iPad Shortcut that opens ?url=...&text=... ---- */
+function handleShare(){
+  const p=new URLSearchParams(location.search);
+  if(!p.get('url')&&!p.get('text')&&!p.get('title'))return;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  const RE=/https?:\/\/[^\s<>"']+/;
+  const hit=['url','text','title'].map(k=>(p.get(k)||'').match(RE)).find(Boolean);
+  const url=hit?hit[0].replace(/[).,;]+$/,''):'';
+  if(!url){toast('That share has no link in it');return}
+  const svc=/fandango|vudu/i.test(url)?'fandango':/primevideo|amazon\.|amzn\.|\ba\.co\b/i.test(url)?'prime':'';
+  let name='';
+  const sm=url.match(/\/details\/([^/?#]+)\//);
+  if(sm){try{name=decodeURIComponent(sm[1]).replace(/[-_+]+/g,' ').trim()}catch(e){}}
+  if(!name)name=[p.get('title'),p.get('text')].filter(Boolean).map(s=>s.replace(/https?:\/\/[^\s<>"']+/g,' ').replace(/[“”"]/g,' ').replace(/^\s*(check out|watch)\s+/i,'').replace(/\s+(is\s+)?(now\s+)?(streaming\s+)?(on|at)\s+(amazon\s+)?(prime video|fandango( at home)?|vudu)\b.*$/i,'').replace(/\s+/g,' ').trim()).find(s=>s.length>1&&s.length<90)||'';
+  openSearch(name,{url,svc});
+}
+
+/* ---- backup ---- */
+$('#bkb').onclick=()=>$('#bk').showModal();
+$('#ex').onclick=async()=>{
+  const f=new File([JSON.stringify(S.items,null,1)],'my-movies.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();
+};
+$('#im').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;
+    let n=0;
+    a.forEach(m=>{
+      if(!m||typeof m.title!=='string'||!m.title.trim())return;
+      const year=String(m.year||'');
+      if(S.items.some(x=>x.id===m.id||(x.title===m.title&&x.year===year)))return;
+      S.items.push({id:String(m.id||uid()),title:m.title.trim(),year,poster:/^https?:\/\//i.test(m.poster||'')?m.poster:'',service:m.service==='fandango'?'fandango':'prime',list:m.list==='wish'?'wish':'lib',link:/^https?:\/\//i.test(m.link||'')?m.link:''});n++;
+    });
+    save();render();$('#bk').close();toast('Imported '+n+' title'+(n===1?'':'s'));
+  }catch(x){toast('That file isn’t a movie backup')}
+};
+
+render();handleShare();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
